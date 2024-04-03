@@ -1,0 +1,59 @@
+03/01/24
+Monitoring.py usa las librerias de I/O para monitoriar las entradas digitales que iran cableadas a las paradas de emergencia. Cuando estas pasan de 1->0 comienza a contar el tiempo que trascurre en ese estado.
+Monitor_V0.py se encarga de consultar al modulo Monitoring.py el tiempo que la PEM se mantuvo presionada.
+/04/01/24-14:15:00
+Monitoring controla el tiempo que los siguientes pines permanecen en bajo.
+-GPIO17
+-GPIO27
+-GPIO22
+-GPIO18
+-GPIO23
+
+Monitor_V0 adquiere los el dato, crea un el J_son con la informacion, sube los datos a la base de datos influxdb.
+04/01/24
+Monitor_V1 deriba de Monitor_V0 pero permite subir datos cada 10 segundos sin usar funciones bloqueantes. Es decir que monitorea y sube solo cuando se le indica.
+InfluxDB.py intenta consulta el Json para subirlo cada X tiempo pero no fue posible al dia de la fecha
+04/01/24 15:50
+Monitor_V1 sube los datos para ser visualizados en Grafana.
+Los datos de puede ver accediento a la IP_HOST_RASPBERRY:3000/login
+Las entradas que se monitorean son
+-GPIO17
+-GPIO27
+-GPIO22
+-GPIO18
+-GPIO23
+
+
+05/01/24
+Se crea un bash para ejecutar el archivo Monito.py como servicio al iniciar la raspberry.
+El archivo se llama servicio_mon.sh
+Se le dio permisos de ejecucion con chmod+x
+Se introduce en el las lineas de comando para ejecutar el .py, es decir:
+	python3 /home/ns/Documentos/Downtime/3-Monitor/Monitor_V1.py
+Se utiliza crontam para ejecutar al iniciar, se raliza de la siguiente forma
+	1-crontab -e
+	2-editar hacia el final y colocar
+		2.1-@reboot /home/ns/Documentos/Downtime/3-Monitor/servico_mon.sh
+		2.2-CTR+O+ENTER
+		2.2-CTR+X
+	3-Se reinicia con sudo reboot now
+	4-Se verifica con ps aux debe estar activo el proceso.
+
+
+
+12/01/2024
+Monitor_v2 llama a la funcion que contabiliza el total de los tiempo muertos y queda comentadas las lineas que suben los datos a InfluxDB
+Monitoring_V1 tiene la funcion que cuenta el tiempo total acumulado de la linea.
+16/01/2024
+Monitoring_V2 lama a la funcion que contabiliza el total de los tiempo muertos, consulta la fecha actual, arma un texto para ser enviado por email, envia un texto por mail desde la direccion especificada en Sender y lo recibe el destinatario especificado en Adresse.
+Ademas se elige la hora y los minutos en que se envia el reporte por mail.
+Email.py contiene las funciones para convertir los segundos a Horas, Minutos y Segundos. Tiene la funcion que arma el String a enviar y la funcion que envia el Email.
+
+18/01/2024
+Monitor_V3 mismas funciones que Monitor_V2 sin embargo se agregan funciones para leer y escribir desde un CSV las direcciones de Email a las cuales se notificará. De forma analoga para leer y escribir los datos relacionados con la Hora y minutos del envio, los intentos permitidos y cada cuanto se actualiza la base de datos.
+Writer_csv.py modulo para escribir csv
+Reader_csv.py modulo para leer csv
+Email.py no se modifica aunque ahora recibe como parametros una lista con las direcciones de mail.
+Tester_csv.py usada para testear los modulos por separado.
+Servicio_mon.sh misma funcionalidad pero ejecuta Monitor_V3.py
+
