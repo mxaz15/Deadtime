@@ -1,0 +1,59 @@
+Link Betriebssystem-Installationstool für Raspberry Pi
+
+
+https://www.raspberrypi.com/software/
+
+
+Installation InfluxDB 1.8x:
+
+curl https://repos.influxdata.com/influxdata-archive.key | gpg --dearmor | sudo tee /usr/share/keyrings/influxdb-archive-keyring.gpg >/dev/null
+
+echo "deb [signed-by=/usr/share/keyrings/influxdb-archive-keyring.gpg] https://repos.influxdata.com/debian $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/influxdb.list
+
+Funzt unter Debian Bookworm nicht mehr. Stattdessen Folgendes:
+
+wget -q https://repos.influxdata.com/influxdata-archive_compat.key
+
+echo '393e8779c89ac8d958f81f942f9ad7fb82a25e133faddaf92e15b16e6ac9ce4c influxdata-archive_compat.key' | sha256sum -c && cat influxdata-archive_compat.key | gpg --dearmor | sudo tee /usr/share/keyrings/influxdata-archive_compat.gpg > /dev/null
+
+echo 'deb [signed-by=/usr/share/keyrings/influxdata-archive_compat.gpg] https://repos.influxdata.com/debian stable main' | sudo tee /etc/apt/sources.list.d/influxdata.list
+
+rm influxdata-archive_compat.key
+
+sudo apt update
+
+sudo apt install influxdb
+
+sudo systemctl unmask influxdb
+sudo systemctl enable influxdb
+sudo systemctl start influxdb
+
+InfluxDB einrichten:
+
+influx
+
+create database monitoring
+
+use monitoring
+
+create user grafana with password '<passwordhere>' with all privileges
+
+grant all privileges on monitoring to grafana
+
+show users
+
+
+Installation Grafana:
+
+wget -q -O - https://packages.grafana.com/gpg.key | sudo apt-key add -
+echo "deb https://packages.grafana.com/oss/deb stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
+
+Besser wäre (apt-key ist deprecated, wird also nicht mehr lange unterstützt):
+wget -O- https://packages.grafana.com/gpg.key | gpg --dearmor | sudo tee /usr/share/keyrings/grafana-archive-keyring.gpg >/dev/null
+echo "deb [signed-by=/usr/share/keyrings/grafana-archive-keyring.gpg] https://packages.grafana.com/oss/deb stable main" | sudo tee /etc/apt/sources.list.d/grafana.list
+
+sudo apt update && sudo apt install -y grafana
+
+sudo systemctl unmask grafana-server.service
+sudo systemctl start grafana-server
+sudo systemctl enable grafana-server.service
